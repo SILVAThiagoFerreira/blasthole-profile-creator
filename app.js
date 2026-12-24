@@ -1256,6 +1256,7 @@ let state = null;
 let lastValidSvg = '';
 let lastValidState = null;
 let logoDataUrl = '';
+let fontDataUrl = '';
 let seedSource = 'default';
 let updateTimer = 0;
 let saveTimer = 0;
@@ -1861,8 +1862,8 @@ function getLogoFallbackSvg() {
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 72">
       <rect width="260" height="72" rx="16" fill="#FFFFFF"/>
       <rect x="12" y="12" width="236" height="4" rx="2" fill="#D71920"/>
-      <text x="22" y="45" fill="#D71920" font-family="IBM Plex Sans, sans-serif" font-size="22" font-weight="700">OPENBLAST</text>
-      <text x="22" y="60" fill="#66707e" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600">PROFILE STUDIO</text>
+      <text x="22" y="45" fill="#D71920" font-family="Roboto Light, sans-serif" font-size="22" font-weight="300">OPENBLAST</text>
+      <text x="22" y="60" fill="#66707e" font-family="Roboto Light, sans-serif" font-size="10" font-weight="300">PROFILE STUDIO</text>
     </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -1887,20 +1888,20 @@ function blobToDataUrl(blob) {
   });
 }
 
-function fitFontSize(text, maxWidth, startSize, family = `'IBM Plex Sans', sans-serif`, weight = 700, minSize = 12) {
+function fitFontSize(text, maxWidth, startSize, family = `'Roboto Light', sans-serif`, weight = 300, minSize = 12) {
   for (let size = startSize; size >= minSize; size -= 1) {
     if (measureTextWidth(text, size, family, weight) <= maxWidth) return size;
   }
   return minSize;
 }
 
-function measureTextWidth(text, size, family, weight = 400) {
+function measureTextWidth(text, size, family, weight = 300) {
   if (!measureCtx) return text.length * size * 0.55;
   measureCtx.font = `${weight} ${size}px ${family}`;
   return measureCtx.measureText(text).width;
 }
 
-function wrapText(text, maxWidth, size, family = `'IBM Plex Sans', sans-serif`, weight = 400) {
+function wrapText(text, maxWidth, size, family = `'Roboto Light', sans-serif`, weight = 300) {
   const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const lines = [];
@@ -1921,9 +1922,9 @@ function wrapText(text, maxWidth, size, family = `'IBM Plex Sans', sans-serif`, 
 }
 
 function textBlock(x, y, lines, options = {}) {
-  const { size = 16, weight = 400, fill = '#1F2937', family = `'IBM Plex Sans', sans-serif`, lineHeight = 1.28, anchor = 'start', italic = false } = options;
+  const { size = 16, weight = 300, fill = '#1F2937', family = `'Roboto Light', sans-serif`, lineHeight = 1.28, anchor = 'start', italic = false } = options;
   const dy = size * lineHeight;
-  return `<text x="${x}" y="${y}" fill="${fill}" font-family="${family}" font-size="${size}" font-weight="${weight}"${italic ? ' font-style="italic"' : ''} text-anchor="${anchor}">${lines.map((line, index) => `<tspan x="${x}" dy="${index === 0 ? 0 : dy}">${escapeXml(line)}</tspan>`).join('')}</text>`;
+  return `<text x="${x}" y="${y}" fill="${fill}" font-family="${family}" font-size="${size}" font-weight="300"${italic ? ' font-style="italic"' : ''} text-anchor="${anchor}">${lines.map((line, index) => `<tspan x="${x}" dy="${index === 0 ? 0 : dy}">${escapeXml(line)}</tspan>`).join('')}</text>`;
 }
 
 function iconDiameter(x, y, size, color) {
@@ -1995,7 +1996,7 @@ function renderMetricRow({ x, y, w, h, label, value, kind, color, theme, alterna
   const labelFont = compact ? 10 : 11;
   const valueY = y + (compact ? h / 2 + 3 : 26);
   const rightValue = value;
-  const valueWidth = measureTextWidth(rightValue, valueFont, `'IBM Plex Sans', sans-serif`, 700);
+  const valueWidth = measureTextWidth(rightValue, valueFont, `'Roboto Light', sans-serif`, 300);
   const valueX = x + w - 14 - valueWidth;
 
   const icons = {
@@ -2017,8 +2018,8 @@ function renderMetricRow({ x, y, w, h, label, value, kind, color, theme, alterna
     <g>
       ${rowFill !== 'transparent' ? `<rect x="${x}" y="${y}" width="${w}" height="${h - 1}" fill="${rowFill}"/>` : ''}
       ${icons[kind] || iconStem(iconX, iconY, iconSize, color)}
-      <text x="${labelX}" y="${labelY}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="${labelFont}" font-weight="700" letter-spacing="0.08em">${escapeXml(label.toUpperCase())}</text>
-      <text x="${valueX}" y="${valueY}" fill="${theme.title}" font-family="IBM Plex Sans, sans-serif" font-size="${valueFont}" font-weight="700">${escapeXml(rightValue)}</text>
+      <text x="${labelX}" y="${labelY}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${labelFont}" font-weight="300" letter-spacing="0.08em">${escapeXml(label.toUpperCase())}</text>
+      <text x="${valueX}" y="${valueY}" fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${valueFont}" font-weight="300">${escapeXml(rightValue)}</text>
       <line x1="${x + 6}" y1="${y + h - 1}" x2="${x + w - 6}" y2="${y + h - 1}" stroke="#E9EBED" stroke-width="0.5"/>
     </g>`;
 }
@@ -2302,16 +2303,16 @@ function renderProfileCard(profile, theme, box, compact, index) {
     const detailedLabel = `${segmentDisplayLabel(item.type, lang)} ${formatDecimal(item.value, 2, lang)}m${item.cartridgeCount ? ` · ${item.cartridgeCount}x` : ''}${deckKg}`;
     const shortLabel = `${formatDecimal(item.value, 2, lang)}m${item.cartridgeCount ? ` · ${item.cartridgeCount}x` : ''}${deckKg}`;
     const minFontSize = compact ? Math.min(9.5, item.labelMaxFontSize) : 8.5;
-    const label = measureTextWidth(detailedLabel, minFontSize, `'IBM Plex Sans', sans-serif`, 600) <= measureLabelWidth
+    const label = measureTextWidth(detailedLabel, minFontSize, `'Roboto Light', sans-serif`, 300) <= measureLabelWidth
       ? detailedLabel
       : shortLabel;
     const canShowLabel = segmentHeight > 0
-      && measureTextWidth(label, minFontSize, `'IBM Plex Sans', sans-serif`, 600) <= measureLabelWidth;
+      && measureTextWidth(label, minFontSize, `'Roboto Light', sans-serif`, 300) <= measureLabelWidth;
     const fontSize = canShowLabel
-      ? fitFontSize(label, measureLabelWidth, item.labelMaxFontSize, `'IBM Plex Sans', sans-serif`, 600, minFontSize)
+      ? fitFontSize(label, measureLabelWidth, item.labelMaxFontSize, `'Roboto Light', sans-serif`, 300, minFontSize)
       : 0;
 
-    return `<g class="segment-measurement" pointer-events="none"><line x1="${measureX}" y1="${item.y1}" x2="${measureX}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y1}" x2="${measureX + measureCap}" y2="${item.y1}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y2}" x2="${measureX + measureCap}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/>${fontSize ? `<text x="${measureLabelX}" y="${item.midY}" text-anchor="start" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="${fontSize}" font-weight="600" dominant-baseline="middle">${escapeXml(label)}</text>` : ''}</g>`;
+    return `<g class="segment-measurement" pointer-events="none"><line x1="${measureX}" y1="${item.y1}" x2="${measureX}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y1}" x2="${measureX + measureCap}" y2="${item.y1}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y2}" x2="${measureX + measureCap}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/>${fontSize ? `<text x="${measureLabelX}" y="${item.midY}" text-anchor="start" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${fontSize}" font-weight="300" dominant-baseline="middle">${escapeXml(label)}</text>` : ''}</g>`;
   }).join('');
 
   const subdrillStartY = measurementItems.find((item) => item.type === 'subdrill')?.y1 ?? holeBottom;
@@ -2319,7 +2320,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
   const bankLabelX = compact ? left + 5 : left - 18;
   const bankDimensionBottom = Math.min(Math.max(subdrillStartY, holeTop), holeBottom);
   const bankDimensionMarkup = bankDimensionBottom - holeTop >= 2
-    ? `<g class="bank-measurement" pointer-events="none"><line x1="${bankDimensionX}" y1="${holeTop}" x2="${bankDimensionX}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${holeTop}" x2="${bankDimensionX + 4}" y2="${holeTop}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${bankDimensionBottom}" x2="${bankDimensionX + 4}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><text x="${bankLabelX}" y="${(holeTop + bankDimensionBottom) / 2}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="${compact ? 8 : 10}" font-weight="600" text-anchor="end" transform="rotate(-90, ${bankLabelX}, ${(holeTop + bankDimensionBottom) / 2})">${formatDecimal(profile.altura_banco, 2, lang)} m</text></g>`
+    ? `<g class="bank-measurement" pointer-events="none"><line x1="${bankDimensionX}" y1="${holeTop}" x2="${bankDimensionX}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${holeTop}" x2="${bankDimensionX + 4}" y2="${holeTop}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${bankDimensionBottom}" x2="${bankDimensionX + 4}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><text x="${bankLabelX}" y="${(holeTop + bankDimensionBottom) / 2}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${compact ? 8 : 10}" font-weight="300" text-anchor="end" transform="rotate(-90, ${bankLabelX}, ${(holeTop + bankDimensionBottom) / 2})">${formatDecimal(profile.altura_banco, 2, lang)} m</text></g>`
     : '';
 
   const cordelTrechos = (profile.cordel_trechos || []).filter((trecho) => trecho.end > trecho.start);
@@ -2364,7 +2365,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
   const rowsMarkup = metricGroups.map((group, groupIndex) => {
     const groupLabel = compact
       ? ''
-      : `<text x="${infoBox.x + 16}" y="${cursorY + 16}" fill="${accent}" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">${escapeXml(group.title.toUpperCase())}</text>`;
+      : `<text x="${infoBox.x + 16}" y="${cursorY + 16}" fill="${accent}" font-family="Roboto Light, sans-serif" font-size="12" font-weight="300" letter-spacing="0.06em">${escapeXml(group.title.toUpperCase())}</text>`;
     cursorY += groupHeadH;
     const rows = group.rows.map((row) => {
       const markup = renderMetricRow({
@@ -2393,12 +2394,12 @@ function renderProfileCard(profile, theme, box, compact, index) {
   }).join('');
 
   const profileSubtitle = `${kindLabel(profile.kind).toUpperCase()}  •  ${Math.round(profile.diametro_furo)} MM`;
-  const nameWidth = measureTextWidth(name, titleSize, `'IBM Plex Sans', sans-serif`, 700);
+  const nameWidth = measureTextWidth(name, titleSize, `'Roboto Light', sans-serif`, 300);
   return `
     <circle cx="${badgeCx}" cy="${badgeCy}" r="${badgeR}" fill="${accent}"/>
-    <text x="${badgeCx}" y="${badgeCy + badgeR * 0.36}" fill="#FFFFFF" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="${badgeR * 0.95}" font-weight="700">${escapeXml(badgeLetter)}</text>
-    <text x="${badgeCx + badgeR + 12}" y="${profileTitleY}" fill="${accent}" font-family="IBM Plex Sans, sans-serif" font-size="${titleSize}" font-weight="700">${escapeXml(name)}</text>
-    <text x="${badgeCx + badgeR + 24 + nameWidth}" y="${profileTitleY}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="${subSize}" font-weight="700">${escapeXml(profileSubtitle)}</text>
+    <text x="${badgeCx}" y="${badgeCy + badgeR * 0.36}" fill="#FFFFFF" text-anchor="middle" font-family="Roboto Light, sans-serif" font-size="${badgeR * 0.95}" font-weight="300">${escapeXml(badgeLetter)}</text>
+    <text x="${badgeCx + badgeR + 12}" y="${profileTitleY}" fill="${accent}" font-family="Roboto Light, sans-serif" font-size="${titleSize}" font-weight="300">${escapeXml(name)}</text>
+    <text x="${badgeCx + badgeR + 24 + nameWidth}" y="${profileTitleY}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${subSize}" font-weight="300">${escapeXml(profileSubtitle)}</text>
     <rect x="${x + 16}" y="${dividerY}" width="${w - 32}" height="2" fill="${accent}"/>
 
     ${segmentMarkup.join('')}
@@ -2475,7 +2476,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
         if (!compact && label) {
           const labelY = reserveSideLabelY(holeTop + holeH * labelYRatio);
           overlay.push(`<line x1="${cableX}" y1="${labelY}" x2="${labelLaneX - 5}" y2="${labelY}" stroke="${color}" stroke-width="0.7"/>`);
-          overlay.push(`<text x="${labelLaneX}" y="${labelY}" text-anchor="start" fill="${color}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" dominant-baseline="middle">${escapeXml(label)}</text>`);
+          overlay.push(`<text x="${labelLaneX}" y="${labelY}" text-anchor="start" fill="${color}" font-family="Roboto Light, sans-serif" font-size="10.5" font-weight="300" dominant-baseline="middle">${escapeXml(label)}</text>`);
         }
       };
       if (cordelTrechos.length) {
@@ -2496,7 +2497,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
           const labelY = reserveSideLabelY(cordelY((first.start + first.end) / 2));
           const sideTag = `NP ${Math.round(profile.cordel_gramatura)}`;
           overlay.push(`<line x1="${cordelX}" y1="${labelY}" x2="${labelLaneX - 5}" y2="${labelY}" stroke="${cordelColor}" stroke-width="0.7"/>`);
-          overlay.push(`<text x="${labelLaneX}" y="${labelY + 1}" text-anchor="start" fill="${cordelColor}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="700" dominant-baseline="middle">${escapeXml(sideTag)}</text>`);
+          overlay.push(`<text x="${labelLaneX}" y="${labelY + 1}" text-anchor="start" fill="${cordelColor}" font-family="Roboto Light, sans-serif" font-size="10.5" font-weight="300" dominant-baseline="middle">${escapeXml(sideTag)}</text>`);
         }
       }
       // Iniciadores por deck: cada coluna ou cartucho marcado recebe cabo do colar até a sua base.
@@ -2519,9 +2520,9 @@ function renderProfileCard(profile, theme, box, compact, index) {
       return overlay.join('\n');
     })()}
     ${measurementMarkup}
-    ${compact ? '' : `<text x="${left + 2}" y="${bottom - 4}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600">${escapeXml(`${copy.svg.bench} ${formatDecimal(profile.altura_banco, 2, lang)} ${copy.svg.benchUnit}`)}</text>`}
+    ${compact ? '' : `<text x="${left + 2}" y="${bottom - 4}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="10.5" font-weight="300">${escapeXml(`${copy.svg.bench} ${formatDecimal(profile.altura_banco, 2, lang)} ${copy.svg.benchUnit}`)}</text>`}
 
-    <text x="${infoBox.x + 8}" y="${infoBox.y + (compact ? 18 : 22)}" fill="${theme.title}" font-family="IBM Plex Sans, sans-serif" font-size="${compact ? 12 : 13}" font-weight="700" letter-spacing="0.06em">${compact ? copy.svg.dataTitleCompact : copy.svg.dataTitle}</text>
+    <text x="${infoBox.x + 8}" y="${infoBox.y + (compact ? 18 : 22)}" fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${compact ? 12 : 13}" font-weight="300" letter-spacing="0.06em">${compact ? copy.svg.dataTitleCompact : copy.svg.dataTitle}</text>
     ${rowsMarkup}
   `;
 }
@@ -2531,7 +2532,7 @@ const SHEET_MARGIN = 64;
 function renderMeshPanel(theme, box) {
   const copy = getCopy();
   const { x, y, w, h } = box;
-  const titleMarkup = `<text x="${x}" y="${y + 32}" fill="${theme.text}" font-family="IBM Plex Sans, sans-serif" font-size="${fitFontSize(copy.svg.meshTitle, w, 22, `'IBM Plex Sans', sans-serif`, 700, 16)}" font-weight="700">${escapeXml(copy.svg.meshTitle)}</text>
+  const titleMarkup = `<text x="${x}" y="${y + 32}" fill="${theme.text}" font-family="Roboto Light, sans-serif" font-size="${fitFontSize(copy.svg.meshTitle, w, 22, `'Roboto Light', sans-serif`, 300, 16)}" font-weight="300">${escapeXml(copy.svg.meshTitle)}</text>
     <rect x="${x}" y="${y + 44}" width="${w}" height="1.5" fill="#D9DEE5"/>`;
   const bodyY = y + 62;
 
@@ -2541,7 +2542,7 @@ function renderMeshPanel(theme, box) {
       <image href="${state.mesh.dataUrl}" x="${x}" y="${bodyY}" width="${w}" height="${h - 62}" preserveAspectRatio="xMidYMid meet"/>
       <g data-preview-only="1" data-action="clear-mesh" style="cursor:pointer">
         <rect x="${x + w - removeW - 8}" y="${bodyY + 8}" width="${removeW}" height="30" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-        <text x="${x + w - removeW / 2 - 8}" y="${bodyY + 28}" text-anchor="middle" fill="${theme.text}" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700">${escapeXml(copy.buttons.removeMesh)}</text>
+        <text x="${x + w - removeW / 2 - 8}" y="${bodyY + 28}" text-anchor="middle" fill="${theme.text}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300">${escapeXml(copy.buttons.removeMesh)}</text>
       </g>`;
   }
 
@@ -2553,8 +2554,8 @@ function renderMeshPanel(theme, box) {
     <rect x="${x}" y="${bodyY}" width="${w}" height="${bodyH}" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 6"/>
     <circle cx="${cx}" cy="${cy}" r="30" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
     <path d="M${cx} ${cy + 12} V${cy - 12} M${cx - 8} ${cy - 4} L${cx} ${cy - 12} L${cx + 8} ${cy - 4}" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="${cx}" y="${cy + 64}" text-anchor="middle" fill="${theme.text}" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="700">${escapeXml(copy.svg.meshPrompt)}</text>
-    <text x="${cx}" y="${cy + 90}" text-anchor="middle" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="13">${escapeXml(copy.svg.meshNoAttachment)}</text>
+    <text x="${cx}" y="${cy + 64}" text-anchor="middle" fill="${theme.text}" font-family="Roboto Light, sans-serif" font-size="16" font-weight="300">${escapeXml(copy.svg.meshPrompt)}</text>
+    <text x="${cx}" y="${cy + 90}" text-anchor="middle" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="13">${escapeXml(copy.svg.meshNoAttachment)}</text>
     </g>`;
 }
 
@@ -2568,17 +2569,17 @@ function renderHeader(theme, box) {
   const logoUrl = state.logo?.dataUrl || logoDataUrl;
   const logoMarkup = logoUrl
     ? `<image href="${logoUrl}" x="${logoX}" y="${logoY}" width="${logoW}" height="${logoH}" preserveAspectRatio="xMaxYMid meet"/>`
-    : `<text x="${logoX}" y="${logoY + 40}" fill="${theme.accent_red}" font-family="IBM Plex Sans, sans-serif" font-size="26" font-weight="700">ENAEX</text>`;
+    : `<text x="${logoX}" y="${logoY + 40}" fill="${theme.accent_red}" font-family="Roboto Light, sans-serif" font-size="26" font-weight="300">ENAEX</text>`;
   const availableW = w - SHEET_MARGIN * 2 - logoW - 48;
-  const titleSize = fitFontSize(copy.svg.headerTitle, availableW, 46, `'IBM Plex Sans', sans-serif`, 700, 28);
-  const polygonSize = fitFontSize(state.polygonName, availableW, 24, `'IBM Plex Sans', sans-serif`, 600, 16);
+  const titleSize = fitFontSize(copy.svg.headerTitle, availableW, 46, `'Roboto Light', sans-serif`, 300, 28);
+  const polygonSize = fitFontSize(state.polygonName, availableW, 24, `'Roboto Light', sans-serif`, 300, 16);
   const profileType = String(state.profileType || copy.defaults.profileType).toUpperCase();
 
   return `
-    <text x="${x + SHEET_MARGIN}" y="${y + 88}" fill="${theme.accent_red}" font-family="IBM Plex Sans, sans-serif" font-size="${titleSize}" font-weight="700">${escapeXml(copy.svg.headerTitle)}</text>
-    <text x="${x + SHEET_MARGIN}" y="${y + 126}" fill="#4B5563" font-family="IBM Plex Sans, sans-serif" font-size="${polygonSize}" font-weight="600">${escapeXml(state.polygonName)}</text>
+    <text x="${x + SHEET_MARGIN}" y="${y + 88}" fill="${theme.accent_red}" font-family="Roboto Light, sans-serif" font-size="${titleSize}" font-weight="300">${escapeXml(copy.svg.headerTitle)}</text>
+    <text x="${x + SHEET_MARGIN}" y="${y + 126}" fill="#4B5563" font-family="Roboto Light, sans-serif" font-size="${polygonSize}" font-weight="300">${escapeXml(state.polygonName)}</text>
     ${logoMarkup}
-    <text x="${x + w - SHEET_MARGIN}" y="${y + 132}" text-anchor="end" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="700" letter-spacing="0.06em">${escapeXml(profileType)}</text>
+    <text x="${x + w - SHEET_MARGIN}" y="${y + 132}" text-anchor="end" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="15" font-weight="300" letter-spacing="0.06em">${escapeXml(profileType)}</text>
   `;
 }
 
@@ -2593,15 +2594,15 @@ function renderFooter(theme, box, showLegend) {
 
   let posX = x + SHEET_MARGIN;
   const legendMarkup = showLegend ? legend.map(([label, color]) => {
-    const markup = `<rect x="${posX}" y="${y + 20}" width="12" height="12" rx="3" fill="${color}"/><text x="${posX + 18}" y="${y + 31}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700">${escapeXml(label)}</text>`;
-    posX += measureTextWidth(label, 13, `'IBM Plex Sans', sans-serif`, 700) + 50;
+    const markup = `<rect x="${posX}" y="${y + 20}" width="12" height="12" rx="3" fill="${color}"/><text x="${posX + 18}" y="${y + 31}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300">${escapeXml(label)}</text>`;
+    posX += measureTextWidth(label, 13, `'Roboto Light', sans-serif`, 300) + 50;
     return markup;
   }).join('') : '';
 
   return `
     <rect x="${x + SHEET_MARGIN}" y="${y}" width="${w - SHEET_MARGIN * 2}" height="2.5" fill="#374151"/>
     ${legendMarkup}
-    <text x="${x + w - SHEET_MARGIN}" y="${y + 34}" text-anchor="end" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">${escapeXml(copy.svg.confidential)}</text>
+    <text x="${x + w - SHEET_MARGIN}" y="${y + 34}" text-anchor="end" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300" letter-spacing="0.08em">${escapeXml(copy.svg.confidential)}</text>
   `;
 }
 
@@ -2609,10 +2610,10 @@ function renderObservationBlock(theme, x, y, w) {
   const copy = getCopy();
   const text = String(state.observation || '').trim();
   if (!text) return '';
-  const lines = wrapText(text, w, 20, `'IBM Plex Sans', sans-serif`, 400).slice(0, 3);
+  const lines = wrapText(text, w, 20, `'Roboto Light', sans-serif`, 300).slice(0, 3);
   return `
-    <text x="${x}" y="${y}" fill="${theme.accent_red}" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">${escapeXml(copy.fieldLabels.observation.toUpperCase())}</text>
-    ${textBlock(x, y + 30, lines, { size: 20, weight: 400, fill: theme.text, lineHeight: 1.3 })}`;
+    <text x="${x}" y="${y}" fill="${theme.accent_red}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300" letter-spacing="0.08em">${escapeXml(copy.fieldLabels.observation.toUpperCase())}</text>
+    ${textBlock(x, y + 30, lines, { size: 20, weight: 300, fill: theme.text, lineHeight: 1.3 })}`;
 }
 
 function renderLayout(currentConfig) {
@@ -3332,6 +3333,12 @@ async function updatePreview(force = false) {
   }
 }
 
+function embedFont(svg) {
+  if (!fontDataUrl) return svg;
+  const style = `<style>@font-face{font-family:'Roboto Light';src:url(${fontDataUrl}) format('truetype');font-weight:300;}</style>`;
+  return svg.replace(/<svg\b[^>]*>/, (tag) => tag + style);
+}
+
 async function downloadArtifact(type) {
   const issues = validateState(state, config);
   if (issues.length) {
@@ -3341,7 +3348,7 @@ async function downloadArtifact(type) {
 
   const copy = getCopy();
   const baseName = getDownloadBaseName();
-  const svg = lastValidSvg || renderLayout(config);
+  const svg = embedFont(lastValidSvg || renderLayout(config));
   if (type === 'svg') {
     downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${baseName}.svg`);
     return;
@@ -3713,6 +3720,10 @@ async function init() {
   renderStaticChrome();
   renderShell(config);
   logoDataUrl = await loadLogo(config.paths.logo_path || FALLBACK_CONFIG.paths.logo_path);
+  fontDataUrl = await loadLogo('./assets/Roboto-Light.ttf');
+  if (fontDataUrl.startsWith('data:image')) fontDataUrl = '';
+  // A medição de texto da lâmina depende da fonte já carregada.
+  await document.fonts.load("300 16px 'Roboto Light'").catch(() => {});
 
   dom.polygonNameTop?.addEventListener('input', (event) => {
     state.polygonName = event.target.value;
