@@ -94,7 +94,7 @@ const FALLBACK_CONFIG = {
       panel_border: '#E5E7EB',
       title: '#111827',
       text: '#1F2937',
-      muted: '#6B7280',
+      muted: '#374151',
       accent_red: '#D71920',
       accent_blue: '#1D6FB8',
       accent_orange: '#F28C28',
@@ -108,7 +108,7 @@ const FALLBACK_CONFIG = {
       panel_border: '#E2E8F0',
       title: '#0F172A',
       text: '#1E293B',
-      muted: '#64748B',
+      muted: '#374151',
       accent_red: '#C81D25',
       accent_blue: '#2563EB',
       accent_orange: '#D97706',
@@ -122,7 +122,7 @@ const FALLBACK_CONFIG = {
       panel_border: '#CBD5E1',
       title: '#0F2040',
       text: '#1B2B40',
-      muted: '#607080',
+      muted: '#374151',
       accent_red: '#BD1E24',
       accent_blue: '#2D6CDF',
       accent_orange: '#DB7A11',
@@ -1987,17 +1987,18 @@ function iconBooster(x, y, size, color) {
 
 function renderMetricRow({ x, y, w, h, label, value, kind, color, theme, alternate, compact }) {
   const rowFill = alternate ? '#F9FAFB' : 'transparent';
-  const iconSize = compact ? 16 : 26;
-  const iconX = x + 10;
+  const narrow = !compact && w < 300;
+  const iconSize = compact ? 16 : (narrow ? 20 : 26);
+  const iconX = x + (narrow ? 2 : 10);
   const iconY = y + (h - iconSize) / 2;
-  const labelX = x + 46;
-  const labelY = y + (compact ? h / 2 + 3 : 16);
-  const valueFont = compact ? 12 : 13;
-  const labelFont = compact ? 10 : 11;
-  const valueY = y + (compact ? h / 2 + 3 : 26);
+  const labelX = x + (narrow ? 28 : 46);
+  const labelY = y + (compact ? h / 2 + 4 : h / 2 - 4);
+  const valueFont = compact ? 15 : fitFontSize(value, w - (narrow ? 30 : 60), 17, `'Roboto Light', sans-serif`, 300, 11);
+  const labelFont = compact ? 12.5 : (narrow ? 11.5 : 13);
+  const valueY = y + (compact ? h / 2 + 4 : h / 2 + 13);
   const rightValue = value;
   const valueWidth = measureTextWidth(rightValue, valueFont, `'Roboto Light', sans-serif`, 300);
-  const valueX = x + w - 14 - valueWidth;
+  const valueX = narrow ? labelX : x + w - 14 - valueWidth;
 
   const icons = {
     diameter: iconDiameter(iconX, iconY, iconSize, color),
@@ -2018,7 +2019,7 @@ function renderMetricRow({ x, y, w, h, label, value, kind, color, theme, alterna
     <g>
       ${rowFill !== 'transparent' ? `<rect x="${x}" y="${y}" width="${w}" height="${h - 1}" fill="${rowFill}"/>` : ''}
       ${icons[kind] || iconStem(iconX, iconY, iconSize, color)}
-      <text x="${labelX}" y="${labelY}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${labelFont}" font-weight="300" letter-spacing="0.08em">${escapeXml(label.toUpperCase())}</text>
+      <text x="${labelX}" y="${labelY}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${labelFont}" font-weight="300" letter-spacing="${narrow ? '0' : '0.04em'}">${escapeXml(label.toUpperCase())}</text>
       <text x="${valueX}" y="${valueY}" fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${valueFont}" font-weight="300">${escapeXml(rightValue)}</text>
       <line x1="${x + 6}" y1="${y + h - 1}" x2="${x + w - 6}" y2="${y + h - 1}" stroke="#E9EBED" stroke-width="0.5"/>
     </g>`;
@@ -2129,8 +2130,9 @@ function renderProfileCard(profile, theme, box, compact, index) {
     return String(profile.name || '?').trim()[0]?.toUpperCase() || '?';
   })();
 
-  const titleSize = compact ? 19 : 22;
-  const subSize = compact ? 11 : 13;
+  const narrow = !compact && w < 500;
+  const titleSize = compact ? 21 : 25;
+  const subSize = compact ? 13 : 15;
   const badgeR = compact ? 13 : 15;
   const badgeCx = x + 16 + badgeR;
   const badgeCy = y + 24;
@@ -2142,16 +2144,16 @@ function renderProfileCard(profile, theme, box, compact, index) {
   const compactInfoX = w >= 700 ? 282 : 244;
   const drawingBox = compact
     ? { x: x + 18, y: contentTop, w: compactDrawingW, h: h - (contentTop - y) - contentBottomPad }
-    : { x: x + 34, y: contentTop, w: 160, h: h - (contentTop - y) - contentBottomPad };
+    : { x: x + (narrow ? 24 : 34), y: contentTop, w: narrow ? 140 : 160, h: h - (contentTop - y) - contentBottomPad };
   const infoBox = compact
     ? { x: x + compactInfoX, y: contentTop, w: w - compactInfoX - 24, h: h - (contentTop - y) - contentBottomPad }
-    : { x: x + 296, y: contentTop, w: w - 324, h: h - (contentTop - y) - contentBottomPad };
+    : { x: x + (narrow ? 242 : 296), y: contentTop, w: w - (narrow ? 244 : 324), h: h - (contentTop - y) - contentBottomPad };
   const left = drawingBox.x;
   const top = drawingBox.y;
   const right = drawingBox.x + drawingBox.w;
   const bottom = drawingBox.y + drawingBox.h;
   const cx = left + drawingBox.w / 2;
-  const cylW = compact ? 34 : 60;
+  const cylW = compact ? 34 : (narrow ? 52 : 60);
   const cylX1 = cx - cylW / 2;
   const cylX2 = cx + cylW / 2;
   const holeTop = top + (compact ? 24 : 34);
@@ -2260,7 +2262,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
     item.sourceMidY = item.midY;
   });
   if (labelCount > 1 && labelMaxY > labelMinY) {
-    const requestedGap = compact ? 14 : 15;
+    const requestedGap = compact ? 16 : (narrow ? 34 : 19);
     const gap = Math.min(requestedGap, (labelMaxY - labelMinY) / (labelCount - 1));
     let positions = measurementItems.map((item) => clamp(item.midY, labelMinY, labelMaxY));
     if (gap < requestedGap) {
@@ -2288,8 +2290,8 @@ function renderProfileCard(profile, theme, box, compact, index) {
     const nextGap = itemIndex < labelCount - 1 ? measurementItems[itemIndex + 1].midY - item.midY : Infinity;
     const nearestGap = Math.min(previousGap, nextGap);
     item.labelMaxFontSize = Number.isFinite(nearestGap)
-      ? Math.min(11.5, nearestGap / 1.3)
-      : 11.5;
+      ? Math.min(14, nearestGap / 1.3)
+      : 14;
     item.labelMaxFontSize = Math.max(compact ? 8 : 8.5, item.labelMaxFontSize);
   });
   const measurementMarkup = measurementItems.map((item) => {
@@ -2302,7 +2304,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
     const deckKg = deckKgValue === null ? '' : ` · ${formatDecimal(deckKgValue, 1, lang)} kg`;
     const detailedLabel = `${segmentDisplayLabel(item.type, lang)} ${formatDecimal(item.value, 2, lang)}m${item.cartridgeCount ? ` · ${item.cartridgeCount}x` : ''}${deckKg}`;
     const shortLabel = `${formatDecimal(item.value, 2, lang)}m${item.cartridgeCount ? ` · ${item.cartridgeCount}x` : ''}${deckKg}`;
-    const minFontSize = compact ? Math.min(9.5, item.labelMaxFontSize) : 8.5;
+    const minFontSize = compact ? Math.min(9.5, item.labelMaxFontSize) : 12;
     const label = measureTextWidth(detailedLabel, minFontSize, `'Roboto Light', sans-serif`, 300) <= measureLabelWidth
       ? detailedLabel
       : shortLabel;
@@ -2312,7 +2314,15 @@ function renderProfileCard(profile, theme, box, compact, index) {
       ? fitFontSize(label, measureLabelWidth, item.labelMaxFontSize, `'Roboto Light', sans-serif`, 300, minFontSize)
       : 0;
 
-    return `<g class="segment-measurement" pointer-events="none"><line x1="${measureX}" y1="${item.y1}" x2="${measureX}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y1}" x2="${measureX + measureCap}" y2="${item.y1}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y2}" x2="${measureX + measureCap}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/>${fontSize ? `<text x="${measureLabelX}" y="${item.midY}" text-anchor="start" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${fontSize}" font-weight="300" dominant-baseline="middle">${escapeXml(label)}</text>` : ''}</g>`;
+    const rules = `<line x1="${measureX}" y1="${item.y1}" x2="${measureX}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y1}" x2="${measureX + measureCap}" y2="${item.y1}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/><line x1="${measureX - measureCap}" y1="${item.y2}" x2="${measureX + measureCap}" y2="${item.y2}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.9}"/>`;
+    // Cartão estreito: metros e massa em duas linhas, para caber com letra legível.
+    if (narrow) {
+      const lines = shortLabel.split(' · ');
+      const size = Math.min(14, fitFontSize(lines.reduce((a, b) => (a.length > b.length ? a : b)), measureLabelWidth, 14, `'Roboto Light', sans-serif`, 300, 11));
+      const tspans = lines.map((text, i) => `<tspan x="${measureLabelX}" y="${item.midY + (i - (lines.length - 1) / 2) * (size + 2)}">${escapeXml(text)}</tspan>`).join('');
+      return `<g class="segment-measurement" pointer-events="none">${rules}<text fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${size}" font-weight="300" dominant-baseline="middle">${tspans}</text></g>`;
+    }
+    return `<g class="segment-measurement" pointer-events="none">${rules}${fontSize ? `<text x="${measureLabelX}" y="${item.midY}" text-anchor="start" fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${fontSize}" font-weight="300" dominant-baseline="middle">${escapeXml(label)}</text>` : ''}</g>`;
   }).join('');
 
   const subdrillStartY = measurementItems.find((item) => item.type === 'subdrill')?.y1 ?? holeBottom;
@@ -2320,7 +2330,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
   const bankLabelX = compact ? left + 5 : left - 18;
   const bankDimensionBottom = Math.min(Math.max(subdrillStartY, holeTop), holeBottom);
   const bankDimensionMarkup = bankDimensionBottom - holeTop >= 2
-    ? `<g class="bank-measurement" pointer-events="none"><line x1="${bankDimensionX}" y1="${holeTop}" x2="${bankDimensionX}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${holeTop}" x2="${bankDimensionX + 4}" y2="${holeTop}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${bankDimensionBottom}" x2="${bankDimensionX + 4}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><text x="${bankLabelX}" y="${(holeTop + bankDimensionBottom) / 2}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${compact ? 8 : 10}" font-weight="300" text-anchor="end" transform="rotate(-90, ${bankLabelX}, ${(holeTop + bankDimensionBottom) / 2})">${formatDecimal(profile.altura_banco, 2, lang)} m</text></g>`
+    ? `<g class="bank-measurement" pointer-events="none"><line x1="${bankDimensionX}" y1="${holeTop}" x2="${bankDimensionX}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${holeTop}" x2="${bankDimensionX + 4}" y2="${holeTop}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><line x1="${bankDimensionX - 4}" y1="${bankDimensionBottom}" x2="${bankDimensionX + 4}" y2="${bankDimensionBottom}" stroke="${theme.muted}" stroke-width="${compact ? 0.7 : 0.8}"/><text x="${bankLabelX}" y="${(holeTop + bankDimensionBottom) / 2}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="${compact ? 11 : 13}" font-weight="300" text-anchor="end" transform="rotate(-90, ${bankLabelX}, ${(holeTop + bankDimensionBottom) / 2})">${formatDecimal(profile.altura_banco, 2, lang)} m</text></g>`
     : '';
 
   const cordelTrechos = (profile.cordel_trechos || []).filter((trecho) => trecho.end > trecho.start);
@@ -2365,7 +2375,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
   const rowsMarkup = metricGroups.map((group, groupIndex) => {
     const groupLabel = compact
       ? ''
-      : `<text x="${infoBox.x + 16}" y="${cursorY + 16}" fill="${accent}" font-family="Roboto Light, sans-serif" font-size="12" font-weight="300" letter-spacing="0.06em">${escapeXml(group.title.toUpperCase())}</text>`;
+      : `<text x="${infoBox.x + 16}" y="${cursorY + 16}" fill="${accent}" font-family="Roboto Light, sans-serif" font-size="14" font-weight="300" letter-spacing="${narrow ? '0' : '0.06em'}">${escapeXml(group.title.toUpperCase())}</text>`;
     cursorY += groupHeadH;
     const rows = group.rows.map((row) => {
       const markup = renderMetricRow({
@@ -2450,7 +2460,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
         overlay.push(`<rect x="${booster.x + booster.width * 0.18}" y="${booster.y + 2}" width="${Math.max(0.8, booster.width * 0.13)}" height="${Math.max(0, booster.height - 4)}" rx="1" fill="#FFB3B8" opacity="0.5"/>`);
       }
       const labelLaneX = Math.min(cylX2 + (compact ? 20 : 36), infoBox.x - (compact ? 12 : 24));
-      const labelClearance = compact ? 9 : 13;
+      const labelClearance = compact ? 9 : (narrow ? 26 : 15);
       const sideLabelYs = measurementItems
         .filter((item) => item.y2 - item.y1 >= (compact ? 11 : 16))
         .map((item) => item.midY);
@@ -2476,7 +2486,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
         if (!compact && label) {
           const labelY = reserveSideLabelY(holeTop + holeH * labelYRatio);
           overlay.push(`<line x1="${cableX}" y1="${labelY}" x2="${labelLaneX - 5}" y2="${labelY}" stroke="${color}" stroke-width="0.7"/>`);
-          overlay.push(`<text x="${labelLaneX}" y="${labelY}" text-anchor="start" fill="${color}" font-family="Roboto Light, sans-serif" font-size="10.5" font-weight="300" dominant-baseline="middle">${escapeXml(label)}</text>`);
+          overlay.push(`<text x="${labelLaneX}" y="${labelY}" text-anchor="start" fill="${color}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300" dominant-baseline="middle">${escapeXml(label)}</text>`);
         }
       };
       if (cordelTrechos.length) {
@@ -2497,7 +2507,7 @@ function renderProfileCard(profile, theme, box, compact, index) {
           const labelY = reserveSideLabelY(cordelY((first.start + first.end) / 2));
           const sideTag = `NP ${Math.round(profile.cordel_gramatura)}`;
           overlay.push(`<line x1="${cordelX}" y1="${labelY}" x2="${labelLaneX - 5}" y2="${labelY}" stroke="${cordelColor}" stroke-width="0.7"/>`);
-          overlay.push(`<text x="${labelLaneX}" y="${labelY + 1}" text-anchor="start" fill="${cordelColor}" font-family="Roboto Light, sans-serif" font-size="10.5" font-weight="300" dominant-baseline="middle">${escapeXml(sideTag)}</text>`);
+          overlay.push(`<text x="${labelLaneX}" y="${labelY + 1}" text-anchor="start" fill="${cordelColor}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300" dominant-baseline="middle">${escapeXml(sideTag)}</text>`);
         }
       }
       // Iniciadores por deck: cada coluna ou cartucho marcado recebe cabo do colar até a sua base.
@@ -2520,9 +2530,9 @@ function renderProfileCard(profile, theme, box, compact, index) {
       return overlay.join('\n');
     })()}
     ${measurementMarkup}
-    ${compact ? '' : `<text x="${left + 2}" y="${bottom - 4}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="10.5" font-weight="300">${escapeXml(`${copy.svg.bench} ${formatDecimal(profile.altura_banco, 2, lang)} ${copy.svg.benchUnit}`)}</text>`}
+    ${compact ? '' : `<text x="${left + 2}" y="${bottom - 4}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300">${escapeXml(`${copy.svg.bench} ${formatDecimal(profile.altura_banco, 2, lang)} ${copy.svg.benchUnit}`)}</text>`}
 
-    <text x="${infoBox.x + 8}" y="${infoBox.y + (compact ? 18 : 22)}" fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${compact ? 12 : 13}" font-weight="300" letter-spacing="0.06em">${compact ? copy.svg.dataTitleCompact : copy.svg.dataTitle}</text>
+    <text x="${infoBox.x + 8}" y="${infoBox.y + (compact ? 18 : 22)}" fill="${theme.title}" font-family="Roboto Light, sans-serif" font-size="${compact ? 13 : 16}" font-weight="300" letter-spacing="0.06em">${compact ? copy.svg.dataTitleCompact : copy.svg.dataTitle}</text>
     ${rowsMarkup}
   `;
 }
@@ -2594,15 +2604,15 @@ function renderFooter(theme, box, showLegend) {
 
   let posX = x + SHEET_MARGIN;
   const legendMarkup = showLegend ? legend.map(([label, color]) => {
-    const markup = `<rect x="${posX}" y="${y + 20}" width="12" height="12" rx="3" fill="${color}"/><text x="${posX + 18}" y="${y + 31}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300">${escapeXml(label)}</text>`;
-    posX += measureTextWidth(label, 13, `'Roboto Light', sans-serif`, 300) + 50;
+    const markup = `<rect x="${posX}" y="${y + 20}" width="12" height="12" rx="3" fill="${color}"/><text x="${posX + 18}" y="${y + 31}" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="15" font-weight="300">${escapeXml(label)}</text>`;
+    posX += measureTextWidth(label, 15, `'Roboto Light', sans-serif`, 300) + 50;
     return markup;
   }).join('') : '';
 
   return `
     <rect x="${x + SHEET_MARGIN}" y="${y}" width="${w - SHEET_MARGIN * 2}" height="2.5" fill="#374151"/>
     ${legendMarkup}
-    <text x="${x + w - SHEET_MARGIN}" y="${y + 34}" text-anchor="end" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300" letter-spacing="0.08em">${escapeXml(copy.svg.confidential)}</text>
+    <text x="${x + w - SHEET_MARGIN}" y="${y + 34}" text-anchor="end" fill="${theme.muted}" font-family="Roboto Light, sans-serif" font-size="15" font-weight="300" letter-spacing="0.08em">${escapeXml(copy.svg.confidential)}</text>
   `;
 }
 
@@ -2612,7 +2622,7 @@ function renderObservationBlock(theme, x, y, w) {
   if (!text) return '';
   const lines = wrapText(text, w, 20, `'Roboto Light', sans-serif`, 300).slice(0, 3);
   return `
-    <text x="${x}" y="${y}" fill="${theme.accent_red}" font-family="Roboto Light, sans-serif" font-size="13" font-weight="300" letter-spacing="0.08em">${escapeXml(copy.fieldLabels.observation.toUpperCase())}</text>
+    <text x="${x}" y="${y}" fill="${theme.accent_red}" font-family="Roboto Light, sans-serif" font-size="15" font-weight="300" letter-spacing="0.08em">${escapeXml(copy.fieldLabels.observation.toUpperCase())}</text>
     ${textBlock(x, y + 30, lines, { size: 20, weight: 300, fill: theme.text, lineHeight: 1.3 })}`;
 }
 
@@ -2625,10 +2635,10 @@ function renderLayout(currentConfig) {
   const footerY = viewH - 66;
   const observationY = footerY - 104;
   const mainBottom = observationY - 30;
-  const compact = state.profileCount >= 3;
-  const meshW = compact ? 360 : (state.profileCount > 1 ? 400 : 520);
-  const panelGap = 48;
-  const cardGap = 32;
+  const compact = state.profileCount >= 4;
+  const meshW = state.profileCount >= 3 ? 360 : (state.profileCount > 1 ? 400 : 520);
+  const panelGap = state.profileCount === 3 ? 32 : 48;
+  const cardGap = state.profileCount === 3 ? 24 : 32;
   const profileStartX = SHEET_MARGIN + meshW + panelGap;
   const profileAreaW = viewW - SHEET_MARGIN - profileStartX;
   const mainH = mainBottom - mainTop;
@@ -2646,10 +2656,7 @@ function renderLayout(currentConfig) {
     for (let index = 0; index < state.profileCount; index += 1) {
       const row = Math.floor(index / 2);
       const col = index % 2;
-      const centered = state.profileCount === 3 && row === 1;
-      const cardX = centered
-        ? profileStartX + (profileAreaW - cardW) / 2
-        : profileStartX + col * (cardW + cardGap);
+      const cardX = profileStartX + col * (cardW + cardGap);
       cards.push({ type: 'profile', x: cardX, y: mainTop + row * (cardH + cardGap), w: cardW, h: cardH, index });
     }
   }
