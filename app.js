@@ -2095,6 +2095,26 @@ function segmentDisplayLabel(type, lang = getActiveLanguage()) {
   return labels[lang]?.[type] || shortText(defaultLabel, 9);
 }
 
+// Furo em corte: boca aberta no nível do terreno, paredes retas, fundo plano e rocha hachurada.
+function renderHoleOutline({ x1, x2, top, bottom, theme, compact, index }) {
+  const ground = compact ? 8 : 14;
+  const depth = compact ? 5 : 6;
+  const step = compact ? 4 : 5;
+  const hatch = (from, to, y) => {
+    let lines = '';
+    for (let x = from; x + depth <= to + 0.5; x += step) {
+      lines += `<line x1="${x + depth}" y1="${y}" x2="${x}" y2="${y + depth}" stroke="${theme.muted}" stroke-width="0.8"/>`;
+    }
+    return lines;
+  };
+  return `<g class="hole-outline" pointer-events="none">
+    <defs><linearGradient id="hole-shade-${index}" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#0F172A" stop-opacity="0.28"/><stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0.3"/></linearGradient></defs>
+    <rect x="${x1}" y="${top}" width="${x2 - x1}" height="${bottom - top}" fill="url(#hole-shade-${index})"/>
+    ${hatch(x1 - ground, x1, top)}${hatch(x2, x2 + ground, top)}${hatch(x1 - depth, x2 + depth, bottom)}
+    <path d="M ${x1 - ground} ${top} H ${x1} V ${bottom} H ${x2} V ${top} H ${x2 + ground}" fill="none" stroke="${theme.title}" stroke-width="2" stroke-linejoin="miter"/>
+  </g>`;
+}
+
 function renderProfileCard(profile, theme, box, compact, index) {
   const lang = getActiveLanguage();
   const copy = getCopy(lang);
@@ -2381,9 +2401,8 @@ function renderProfileCard(profile, theme, box, compact, index) {
     <text x="${badgeCx + badgeR + 24 + nameWidth}" y="${profileTitleY}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="${subSize}" font-weight="700">${escapeXml(profileSubtitle)}</text>
     <rect x="${x + 16}" y="${dividerY}" width="${w - 32}" height="2" fill="${accent}"/>
 
-    <line x1="${left + 12}" y1="${collarY}" x2="${right - 12}" y2="${collarY}" stroke="#CBD5E1" stroke-width="1.4"/>
-    <line x1="${left + 18}" y1="${collarY + (compact ? 4 : 5)}" x2="${right - 18}" y2="${collarY + (compact ? 4 : 5)}" stroke="#EEF2F7" stroke-width="1" stroke-dasharray="2 5"/>
     ${segmentMarkup.join('')}
+    ${renderHoleOutline({ x1: cylX1, x2: cylX2, top: holeTop, bottom: holeBottom, theme, compact, index })}
     ${bankDimensionMarkup}
     ${(() => {
       const overlay = [];
@@ -2500,9 +2519,6 @@ function renderProfileCard(profile, theme, box, compact, index) {
       return overlay.join('\n');
     })()}
     ${measurementMarkup}
-    <rect x="${cylX1}" y="${holeTop}" width="${cylW}" height="${holeBottom - holeTop}" rx="${compact ? 12 : 14}" fill="none" stroke="${theme.title}" stroke-width="2"/>
-    <ellipse cx="${cx}" cy="${holeTop + 1}" rx="${cylW / 2}" ry="${compact ? 5 : 7}" fill="#F0F2F5" stroke="${theme.title}" stroke-width="2"/>
-    <ellipse cx="${cx}" cy="${holeBottom - 1}" rx="${cylW / 2}" ry="${compact ? 5 : 7}" fill="#2D3748" stroke="${theme.title}" stroke-width="2"/>
     ${compact ? '' : `<text x="${left + 2}" y="${bottom - 4}" fill="${theme.muted}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600">${escapeXml(`${copy.svg.bench} ${formatDecimal(profile.altura_banco, 2, lang)} ${copy.svg.benchUnit}`)}</text>`}
 
     <text x="${infoBox.x + 8}" y="${infoBox.y + (compact ? 18 : 22)}" fill="${theme.title}" font-family="IBM Plex Sans, sans-serif" font-size="${compact ? 12 : 13}" font-weight="700" letter-spacing="0.06em">${compact ? copy.svg.dataTitleCompact : copy.svg.dataTitle}</text>
