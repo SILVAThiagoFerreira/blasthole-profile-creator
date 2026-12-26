@@ -3603,7 +3603,7 @@ function renderStaticChrome() {
   const lang = getActiveLanguage();
   const copy = getCopy(lang);
   document.documentElement.lang = lang;
-  document.title = copy.meta.title;
+  document.title = "Perfil de Carga | US Vale Verde";
 
   const description = document.querySelector('meta[name="description"]');
   if (description) description.setAttribute('content', copy.meta.description);
